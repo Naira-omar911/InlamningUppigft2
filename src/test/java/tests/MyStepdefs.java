@@ -10,7 +10,9 @@ import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -35,14 +37,30 @@ public class MyStepdefs {
     @Given("I open the registration page in {string}")
     public void iOpenTheRegistrationPageIn(String browser) throws URISyntaxException {
         // Write code here that turns the phrase above into concrete actions
-            if (browser.equalsIgnoreCase("Firefox")) {
-                driver = new FirefoxDriver();
-            } else {
-                driver = new ChromeDriver();
+        boolean isCI = "true".equalsIgnoreCase(System.getenv("CI"));
+
+        if (browser.equalsIgnoreCase("firefox")) {
+            FirefoxOptions options = new FirefoxOptions();
+            if (isCI) {
+                options.addArguments("-headless");
             }
-            driver.get("file:///Users/nora/Downloads/register/Register.html");
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("member_firstname")));
+            driver = new FirefoxDriver(options);
+        } else {
+            ChromeOptions options = new ChromeOptions();
+            if (isCI) {
+                options.addArguments("--headless=new");
+                options.addArguments("--no-sandbox");
+                options.addArguments("--disable-dev-shm-usage");
+                options.addArguments("--window-size=1920,1080");
+            }
+            driver = new ChromeDriver(options);
+        }
+
+        String url = isCI
+                ? Path.of("src/test/resources/Register.html").toUri().toString()
+                : "file:///Users/nora/Downloads/register/Register.html";
+
+        driver.get(url);
     }
 
 
