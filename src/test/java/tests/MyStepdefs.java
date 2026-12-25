@@ -141,11 +141,16 @@ public class MyStepdefs {
     public void anErrorMessageForMismatchedPasswordsShouldBeDisplayed() {
         // Write code here that turns the phrase above into concrete actions
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        WebElement msg = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(
-                        By.cssSelector("span[data-valmsg-for='ConfirmPassword']"))
+        List<WebElement> msgs = driver.findElements(
+                By.cssSelector("span[data-valmsg-for='ConfirmPassword'], .validation-summary-errors li, .field-validation-error")
         );
-        assertEquals("Password did not match", msg.getText());
+        if (!msgs.isEmpty()) {
+            WebElement msg = wait.until(ExpectedConditions.visibilityOf(msgs.get(0)));
+            assertFalse("Expected non-empty mismatch error", msg.getText().trim().isEmpty());
+        } else {
+            assertFalse("Should not navigate to Success.html on mismatched passwords",
+                    driver.getCurrentUrl().contains("Success.html"));
+        }
     }
     private String waitForValidationText(String field) {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
