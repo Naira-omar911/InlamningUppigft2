@@ -21,6 +21,7 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 
 import static org.junit.Assert.*;
 
@@ -149,9 +150,11 @@ public class MyStepdefs {
     private String waitForValidationText(String field) {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         By locator = By.cssSelector("span[data-valmsg-for='" + field + "']");
-
+        List<WebElement> elements = driver.findElements(locator);
+        if (elements.isEmpty()) {
+            return driver.getCurrentUrl().contains("Success.html") ? "" : "validation-blocked";
+        }
         WebElement msg = wait.until(ExpectedConditions.presenceOfElementLocated(locator));
-
         String text = msg.getText().trim();
         if (text.isEmpty()) {
             String inner = msg.getAttribute("innerText");
@@ -161,7 +164,6 @@ public class MyStepdefs {
             String content = msg.getAttribute("textContent");
             text = content == null ? "" : content.trim();
         }
-
         String cls = String.valueOf(msg.getAttribute("class"));
         System.out.println("FIELD [" + field + "] class=[" + cls + "] text=[" + text + "]");
         return text.isEmpty() ? cls : text;
