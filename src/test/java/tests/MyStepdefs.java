@@ -57,10 +57,7 @@ public class MyStepdefs {
             driver = new ChromeDriver(options);
         }
 
-        String url = isCI
-                ? Path.of("src/test/resources/Register.html").toUri().toString()
-                : "file:///Users/nora/Downloads/register/Register.html";
-
+        String url = Path.of("src/test/resources/Register.html").toUri().toString();
         driver.get(url);
     }
 
